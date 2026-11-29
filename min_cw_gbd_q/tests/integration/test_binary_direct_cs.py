@@ -81,12 +81,49 @@ def main():
     assert empty == Result(None,None,2,2,0,False), empty
     seen = set()
     for seed in range(64):
-        a = cs.search((0b0011,0b0101),4,s=1,threshold=3,max_attempts=2,
-                      coordinate_sets=[(3,)]*2,seed=seed,article=True)
+        args = dict(s=1, threshold=3, max_attempts=2, coordinate_sets=[(3,)]*2,
+                    seed=seed, article=True)
+        a = cs.search((0b0011,0b0101), 4, **args)
+        assert a == cs.search((0b0011,0b0101), 4, basis_mode='U', **args)
         assert a.threshold_hit and a.attempts==a.words_scanned==1 and a.weight==2
         seen.add(a.word)
+        i = cs.search((0b0011,0b0101), 4, basis_mode='I', **args)
+        assert i == Result(0b0011, 2, 1, 1, 1, True), i
     assert seen == {0b0011,0b0101,0b0110}, seen
-    print(f'Passed {cases} differential cases and the explicit legacy/article checks')
+    # With a fixed shortened basis, the second Gray word here is the first
+    # qualifying candidate. The other row in G is eliminated by shortening.
+    i = cs.search((0b0001,0b1110,0b0110), 4, s=1, threshold=2, max_attempts=2,
+                  coordinate_sets=[(0,)]*2, article=True, basis_mode='I')
+    assert i == Result(0b1000, 1, 1, 1, 2, True), i
+    assert cs.search((0b110,0b101), 3, s=1, threshold=1, max_attempts=3,
+                     coordinate_sets=[(2,)]*3, article=True, basis_mode='I') == repeat
+    assert cs.search((1,2), 3, s=2, threshold=1, max_attempts=2,
+                     coordinate_sets=[(0,1)]*2, article=True, basis_mode='I') == empty
+    # Random coordinate draws can repeat even across native batches, and no
+    # generator row may seed the I-mode incumbent on entry or reentry.
+    i = cs.search((0b111,), 3, s=1, threshold=1, max_attempts=33,
+                  seed=13, article=True, basis_mode='I')
+    assert i == Result(None, None, 1, 33, 0, False), i
+    for kwargs in (dict(article=True, basis_mode='invalid'), dict(basis_mode='I')):
+        try:
+            cs.search((1,2), 3, s=1, threshold=1, max_attempts=1, **kwargs)
+        except ValueError as exc:
+            assert 'basis_mode' in str(exc), exc
+        else:
+            raise AssertionError(f'Accepted invalid basis selection: {kwargs}')
+    # The first qualifying word can be heavier than the subcode minimum.
+    G = (0b0110, 0b0100, 0b0001)
+    args = dict(s=1, threshold=2, max_attempts=2, article=True,
+                basis_mode='I', coordinate_sets=[(0,), (2,)])
+    assert cs.search(G, 4, **args) == Result(0b0110, 2, 1, 1, 1, True)
+    assert cs.search(G, 4, stop_mode='subcode_min', **args) == Result(0b0010, 1, 1, 1, 3, True)
+    for mode in ('I', 'U'):
+        args = dict(s=1, threshold=1, max_attempts=3, article=True,
+                    basis_mode=mode, stop_mode='subcode_min', seed=17)
+        assert cs.search((3,4), 3, coordinate_sets=[(2,), (0,), (2,)], **args) == Result(4,1,1,2,2,True)
+        assert cs.search((3,4), 3, coordinate_sets=[(2,)]*3, **args) == Result(3,2,1,3,3,False)
+        assert cs.search((1,), 3, coordinate_sets=[(0,)]*3, **args) == Result(None,None,1,3,0,False)
+    print(f'Passed {cases} differential cases and the explicit legacy/article U/I and subcode_min checks')
 
 
 if __name__ == '__main__':

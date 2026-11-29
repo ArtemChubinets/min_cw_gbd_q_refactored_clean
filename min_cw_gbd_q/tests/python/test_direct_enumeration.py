@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from sage.all import GF, identity_matrix, matrix, random_matrix, set_random_seed, vector
 from min_cw_gbd_q.core import gbd_search_q_contract
 from min_cw_gbd_q.direct_enumeration import minimum_weight_by_enumeration
+from min_cw_gbd_q.src.python.direct_cs import _projective_words
 
 
 def brute_force(G, S):
@@ -28,6 +29,18 @@ def brute_force(G, S):
 
 
 class DirectEnumerationTests(unittest.TestCase):
+    def test_one_representative_per_projective_class(self):
+        for q in (3, 4, 5, 7, 8, 9):
+            F = GF(q)
+            for d in (1, 3):
+                with self.subTest(q=q, dimension=d):
+                    # The identity basis exposes the message coefficients.
+                    actual = [tuple(word) for word in _projective_words(identity_matrix(F, d))]
+                    expected = {coeff for coeff in product(F, repeat=d)
+                                if next((a for a in coeff if a), F.zero()) == F.one()}
+                    self.assertEqual(len(actual), (q**d - 1) // (q - 1))
+                    self.assertEqual(set(actual), expected)
+
     def test_against_messages_and_collisions(self):
         for q in (2, 3, 4, 5, 8, 9):
             F = GF(q)

@@ -29,17 +29,47 @@ class DirectCS:
         self.scan_article = self.lib.direct_cs_scan_article
         self.scan_article.argtypes = self.scan.argtypes + [p64]
         self.scan_article.restype = ct.c_int
+        self.scan_article_i = getattr(self.lib, 'direct_cs_scan_article_i', None)
+        if self.scan_article_i is not None:
+            self.scan_article_i.argtypes = self.scan.argtypes
+            self.scan_article_i.restype = ct.c_int
+        self.scan_article_subcode_min = getattr(self.lib, 'direct_cs_scan_article_subcode_min', None)
+        if self.scan_article_subcode_min is not None:
+            self.scan_article_subcode_min.argtypes = self.scan_article.argtypes
+            self.scan_article_subcode_min.restype = ct.c_int
 
     def search(self, rows, n, *, threshold, max_attempts, seed=None, s=None,
-               choose_s=None, alpha=None, coordinate_sets=None, article=False):
-        """Return the first word at most threshold, or the best candidate seen.
+               choose_s=None, alpha=None, coordinate_sets=None, article=False,
+               basis_mode='U', stop_mode='first_hit'):
+        """Return a threshold hit according to stop_mode, or the best candidate seen.
 
         Ordered packed generator rows must be linearly independent. Provide s
         explicitly or choose_s(n,k,2,alpha). An explicit stream is useful for
-        replay; otherwise sample distinct sets with a seeded Python RNG.
-        `s=0` performs at most one search of the entire code; threshold=0
-        disables early stopping. The initial incumbent is the lightest row.
+        replay. In legacy mode, sample distinct sets with a seeded Python RNG;
+        `s=0` scans the entire code at most once, threshold=0 disables early
+        stopping, and the initial incumbent is the lightest row.
+
+        With article=True, attempts may repeat and the incumbent starts empty.
+        `basis_mode='U'` (default) randomizes each shortened basis;
+        `basis_mode='I'` keeps the ordered shortened basis. The default
+        `stop_mode='first_hit'` stops on the first word at most threshold.
+        With `article=True, stop_mode='subcode_min'`, finish each attempt and
+        stop on the minimum of the first subcode meeting the threshold.
         """
+        if stop_mode not in ('first_hit', 'subcode_min'):
+            raise ValueError("stop_mode must be 'first_hit' or 'subcode_min'")
+        if stop_mode == 'subcode_min':
+            if not article:
+                raise ValueError("stop_mode='subcode_min' requires article=True")
+            if self.scan_article_subcode_min is None:
+                raise RuntimeError("native Direct-C_S library does not support subcode_min; rebuild it")
+        if basis_mode not in ('U', 'I'):
+            raise ValueError("basis_mode must be 'U' or 'I'")
+        if basis_mode == 'I':
+            if not article:
+                raise ValueError("basis_mode='I' requires article=True")
+            if self.scan_article_i is None:
+                raise RuntimeError("native Direct-C_S library does not support basis_mode='I'; rebuild it")
         n, threshold, max_attempts = map(index, (n, threshold, max_attempts))
         rows = tuple(map(index, rows))
         k = len(rows)
@@ -67,7 +97,8 @@ class DirectCS:
         incumbent = (ct.c_uint64*limbs)(*(best >> (64*j)&mask for j in range(limbs)))
         rng, seen = Random(seed), set()
         limit = max_attempts if article else min(max_attempts, comb(n, s))
-        ur = Random(None if seed is None else (index(seed) ^ 0x521a81a36d401991))
+        ur = (Random(None if seed is None else (index(seed) ^ 0x521a81a36d401991))
+              if basis_mode == 'U' else None)
 
         def samples():
             if article:
@@ -104,7 +135,13 @@ class DirectCS:
             used, scanned = ct.c_uint32(), ct.c_uint64()
             args = (flat, n, k, coords, s, len(batch), threshold,
                     incumbent, ct.byref(used), ct.byref(scanned))
-            if article:
+            if stop_mode == 'subcode_min':
+                useeds = (None if ur is None else
+                          (ct.c_uint64*len(batch))(*(ur.getrandbits(64) for _ in batch)))
+                status = self.scan_article_subcode_min(*args, useeds)
+            elif article and basis_mode == 'I':
+                status = self.scan_article_i(*args)
+            elif article:
                 useeds = (ct.c_uint64*len(batch))(*(ur.getrandbits(64) for _ in batch))
                 status = self.scan_article(*args, useeds)
             else:
