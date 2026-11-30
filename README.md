@@ -72,6 +72,14 @@ python3 min_cw_gbd_q/benchmarks/theory_validation/theory_runner.py --help
 
 See `min_cw_gbd_q/benchmarks/theory_validation/README.md` for the experiment layout and artifacts.
 
+## Article benchmark artifacts
+
+The [article benchmark supplement](article_benchmarks/README.md) contains archived observations, a read-only verifier, and replay protocols for the binary direct sweep, the nonbinary fixed-s sweep with matched Brouwer–Zimmermann, and DeepBKZ.
+
+```sh
+python article_benchmarks/verify.py
+```
+
 ## Selecting an oracle
 
 ```python

@@ -1,0 +1,148 @@
+{
+  "T": [
+    500,
+    1000,
+    2000,
+    5000
+  ],
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28
+  ],
+  "alpha_pct": [
+    70,
+    75,
+    80,
+    90,
+    100,
+    110,
+    120
+  ],
+  "executable_sha256": {
+    "acm994-codeword": "e86f7875959af63765b5098cb4c0cf8c0d178d55253c81f8a1aeb10f90490346",
+    "libqgbd_all_collisions.so": "1422e0b1684d8bb4ef597859604cf956c0b8e804128b834bd7a1e9ae15b3830b",
+    "libqgbd_direct_cs_paper_ui.so": "accd50ae758e58aeba495ae7584374335f5c07f23dd44177aa1d1729057a4c8a",
+    "min_cw_gbd_c.so": "7e415db349fd51d8e9cb7607d06a83b194852b27a41fdfd505604ba3765ef595"
+  },
+  "k": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "n": [
+    1280
+  ],
+  "params": [
+    {
+      "dgv": 568,
+      "k": 15,
+      "n": 1280,
+      "s": 5
+    },
+    {
+      "dgv": 565,
+      "k": 16,
+      "n": 1280,
+      "s": 6
+    },
+    {
+      "dgv": 563,
+      "k": 17,
+      "n": 1280,
+      "s": 7
+    },
+    {
+      "dgv": 560,
+      "k": 18,
+      "n": 1280,
+      "s": 8
+    },
+    {
+      "dgv": 557,
+      "k": 19,
+      "n": 1280,
+      "s": 9
+    },
+    {
+      "dgv": 555,
+      "k": 20,
+      "n": 1280,
+      "s": 10
+    },
+    {
+      "dgv": 552,
+      "k": 21,
+      "n": 1280,
+      "s": 11
+    },
+    {
+      "dgv": 550,
+      "k": 22,
+      "n": 1280,
+      "s": 12
+    },
+    {
+      "dgv": 548,
+      "k": 23,
+      "n": 1280,
+      "s": 13
+    },
+    {
+      "dgv": 545,
+      "k": 24,
+      "n": 1280,
+      "s": 14
+    },
+    {
+      "dgv": 543,
+      "k": 25,
+      "n": 1280,
+      "s": 15
+    }
+  ],
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "source_data_sha256": {
+    "codes.jsonl": "e7ae1f277c50df61376dc19bbb6c4019ee8cce54452500dcab4a84611430f13c",
+    "runs-all.jsonl": "a7005e2d9e97d5a6200c1365f303c3657cbd304da5e2e23e8a85f021e536ce21"
+  },
+  "trials": 24,
+  "workers": 24,
+  "wrapper_sha256": {
+    "c_bridge.py": "c7c0216dc1e96a0e78c109155b375fab0c2e3e29450ccce1b554325748518859",
+    "oracle.py": "bfe6968ef73d01d68c791cb4deda95d1b3fd5a91baf2764e337b497d610a1ec6",
+    "python_direct_cs.py": "a6fe88f292126c85dc790cfeb30da85f67b7f85138efa9e8c5ebd5623a1916bd",
+    "qgbd_optimal_s.py": "8604fcbe3b82f59e8e7070c25bfe6a265f41f59c0103f19caf58d55f4d1a7d80",
+    "sweep.py": "dbe5d54e4dc7fa50542fb78d7dc3e16ce807f5ec9b2ccef5aff4aa78795dfe6c"
+  }
+}

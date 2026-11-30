@@ -30,13 +30,11 @@ Add `--archive /path/to/994.zip` for an offline build, or `--prefix /path/to/ins
 to change the installation directory. Both fetch modes verify the same hash.
 For a host-local optimized build, set `CFLAGS='-O3 -march=native'` explicitly.
 The default is portable scalar `-O3` with GCC; `-march=native` can use POPCNT
-on a supporting build host. The compiler in the local WSL Sage environment
-can be invoked as follows:
+on a supporting build host. If using a micromamba-managed Sage environment with a C compiler, for example:
 
 ```sh
-/home/artem/.local/share/qgbd-tools/bin/micromamba run \
-  -r /home/artem/.local/share/qgbd-tools/mamba -n sage \
-  env CFLAGS='-O3 -march=native' python min_cw_gbd_q/src/acm994/build.py
+micromamba run -n sage env CFLAGS='-O3 -march=native' \
+  python min_cw_gbd_q/src/acm994/build.py
 ```
 
 The default executable is `~/.local/share/qgbd-tools/acm994/bin/acm994-codeword`.
