@@ -9,9 +9,10 @@ including the lightest initial generator row. With `threshold=0`, the supplied
 subcodes are completely scanned, but their union is not in general the whole
 code. Set `s=0`, `threshold=0`, and `max_attempts=1` for full exact enumeration.
 
-The coordinator (Python) can use an explicit `s` or the existing external
-`qgbd_optimal_s.optimal_s` callback; it samples the same distinct sorted sets as
-the earlier Python runner with the same seed. The C library performs kernel
+The coordinator (Python) can use an explicit `s` or the bundled
+[`qgbd_optimal_s.optimal_s`](../../../qgbd_optimal_s.py) callback. With the same
+seed, it samples the same distinct sorted sets as the earlier Python runner.
+The C library performs kernel
 construction, enumeration, XOR, popcount and threshold/record updates. At most
 32 sampled coordinate sets are passed per batch; only sets actually visited in
 C count as attempts, and the scan stops inside a batch at a qualifying word.
@@ -26,7 +27,7 @@ PYTHONPATH="$PWD" python min_cw_gbd_q/tests/integration/test_binary_direct_cs.py
 
 ```python
 from min_cw_gbd_q.src.binary_direct_cs.oracle import DirectCS
-from qgbd_optimal_s import optimal_s  # a separately supplied model
+from qgbd_optimal_s import optimal_s
 
 # B is the generator of the projected and punctured GF(2) BKZ window.
 k, n = B.nrows(), B.ncols()
@@ -48,7 +49,7 @@ one representative per projective class. If no nonzero word was visited,
 `word` and `weight` are `None`. The default remains the historical replay
 mode described above, with ordered kernel bases and deduplicated sets.
 
-For the BKZ experiment, call the external `optimal_s` only on the first
+For the BKZ experiment, call the bundled `optimal_s` only on the first
 projected/punctured block with alpha=1.0 and pass its resulting `s` explicitly
 for all windows. Actual search thresholds use alpha=0.7 and the respective
 window's GV reference. Both modes use the actual dimension `k - rank(G[:, S])`;

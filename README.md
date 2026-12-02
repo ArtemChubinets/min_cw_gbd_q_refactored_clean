@@ -58,6 +58,19 @@ The Sage backend fetches the pinned GHWs revision into a temporary directory (Gi
 
 Output is JSON with the backend, minimum weight, word and elapsed solver time; dependency setup and input generation are excluded. With optional `--timeout 900`, Sage can return `timeout_incumbent` (best word found, not certified); C returns `timeout` with null weight and word. There are no `alpha` or `T` settings for these exact solvers.
 
+## Choosing `s` for Direct-C_S
+
+The standalone [qgbd_optimal_s.py](qgbd_optimal_s.py) module is the calculator used in the article's Direct-C_S benchmark protocols. It needs only Python's standard library:
+
+```bash
+python -c "from qgbd_optimal_s import optimal_s; print(optimal_s(640, 22, 2, 1.0))"
+python -m unittest discover -s min_cw_gbd_q/tests/python -p test_qgbd_optimal_s.py
+```
+
+`optimal_s(n, k, q, alpha)` returns the number of coordinates to fix to zero. It evaluates every feasible `s` from `1` to `min(k-1, n-t-1)`, where `t = ceil(alpha * d_GV)`, and minimizes the estimated field-operation cost `(prep + enum) / p_success`. The example returns `13`; this is a minimum of the model, not a guarantee of the fastest measured runtime. An empty feasible range raises `ValueError`.
+
+For the binary native search, pass `choose_s=optimal_s` and `alpha=...`, or compute `s` once and pass it explicitly. See the [Direct-C_S backend instructions](min_cw_gbd_q/src/binary_direct_cs/README.md). This is a different model from `estimates_q.find_optimal_s`, which estimates the cost of the older collision-based GBD algorithm. The Brouwer–Zimmermann runner above does not use `s`.
+
 ## Core test suite
 
 ```bash
