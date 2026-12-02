@@ -166,8 +166,8 @@ def _acm_executable(executable):
     )
 
 
-def acm994_word(executable, KG):
-    """Return the word from an ACM 994 executable for a precomputed GF(2) basis."""
+def acm994_word(executable, KG, *, timeout=None):
+    """Return the word for a GF(2) basis, optionally limiting subprocess time."""
     from sage.all import vector
 
     _require_binary(KG, 'acm994')
@@ -177,7 +177,7 @@ def acm994_word(executable, KG):
     rows = [''.join('1' if bit else '0' for bit in row) for row in KG.rows()]
     data = '\n'.join([f'{k} {n}', *rows, ''])
     output = subprocess.run([str(executable)], input=data, text=True, encoding='utf-8',
-                            errors='replace', capture_output=True)
+                            errors='replace', capture_output=True, timeout=timeout)
     if output.returncode:
         detail = output.stderr.strip()[-500:]
         raise RuntimeError(f'ACM 994 exited with status {output.returncode}: {detail}')

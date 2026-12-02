@@ -37,6 +37,27 @@ The article is in the separate [paper repository](https://github.com/ArtemChubin
 
 Run commands from the repository root so that `min_cw_gbd_q` is importable.
 
+## Run Brouwer–Zimmermann in one command
+
+From the repository root, with the Python from a SageMath environment active:
+
+```bash
+python run_bz.py --q 5 --n 320 --k 8 --seed 12345
+```
+
+Change `--q`, `--n`, and `--k` to generate a random systematic code over your field. For an existing generator matrix, use `python run_bz.py --q 5 --matrix matrix.json` instead. The file is a JSON array of rows (for example, `[[1,0,2],[0,1,3]]`); entries use Sage's `GF(q).from_integer` encoding, and rows must be linearly independent.
+
+Nonbinary fields always use Sage. For `q=2`, Sage remains the default, or you can explicitly select either backend on the same input:
+
+```bash
+python run_bz.py --q 2 --n 1280 --k 20 --seed 12345 --backend sage
+python run_bz.py --q 2 --n 1280 --k 20 --seed 12345 --backend c
+```
+
+The Sage backend fetches the pinned GHWs revision into a temporary directory (Git and internet access required); use `--ghws /path/to/GHWs-checkout` to run offline. The C backend uses [ACM 994](min_cw_gbd_q/src/acm994/NOTES.md), not GHWs. If no binary is installed, the command builds it automatically on the first C run (Linux/WSL, internet, `curl`, GNU `patch` and an OpenMP-capable C compiler). Alternatively pass `--acm-executable /path/to/acm994-codeword`. Both commands use Sage to prepare the input; `--backend c` runs the search itself in C.
+
+Output is JSON with the backend, minimum weight, word and elapsed solver time; dependency setup and input generation are excluded. With optional `--timeout 900`, Sage can return `timeout_incumbent` (best word found, not certified); C returns `timeout` with null weight and word. There are no `alpha` or `T` settings for these exact solvers.
+
 ## Core test suite
 
 ```bash
